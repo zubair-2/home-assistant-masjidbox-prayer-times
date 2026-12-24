@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Masjidbox",
+        "description": "Enter your own approved developer API key and a masjid ID (starts with msj_). The key is stored by Home Assistant and is not sent to the tablet.",
+        "data": {
+          "api_key": "Masjidbox developer API key",
+          "masjid_id": "Masjid ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key was rejected. Check the key and its approval.",
+      "masjid_not_found": "Masjid ID was not found.",
+      "invalid_masjid_id": "Masjid ID must start with msj_.",
+      "quota_or_rate_limit": "Masjidbox request quota or rate limit was reached.",
+      "cannot_connect": "Could not connect to Masjidbox.",
+      "invalid_response": "Masjidbox returned an unexpected response."
+    },
+    "abort": {
+      "already_configured": "This masjid is already configured."
+    }
+  }
+}
