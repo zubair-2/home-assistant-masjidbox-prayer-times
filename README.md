@@ -1,10 +1,10 @@
-# Masjidbox Prayer Times for Home Assistant
+# Prayer Times for Home Assistant, powered by Masjidbox (unofficial)
 
-A Home Assistant custom integration that reads a masjid's published daily timetable from the Masjidbox Hub API. Each household configures its own approved developer key and masjid ID. No shared API key is included.
+An unofficial Home Assistant custom integration that reads a masjid's published daily timetable from the Masjidbox Hub API. It is not made, approved, or supported by Masjidbox. Each household configures its own approved developer key and masjid ID. No shared API key is included.
 
 ## Install with HACS
 
-Add this repository in **HACS → Integrations → ⋮ → Custom repositories**. Enter the GitHub repository URL and choose **Integration**. Download **Masjidbox Prayer Times**, restart Home Assistant, then add it from **Settings → Devices & services → Add integration**.
+Add this repository in **HACS → Integrations → ⋮ → Custom repositories**. Enter the GitHub repository URL and choose **Integration**. Download **Prayer Times for Home Assistant**, restart Home Assistant, then add it from **Settings → Devices & services → Add integration**.
 
 ## Get your Masjidbox details
 
@@ -26,7 +26,7 @@ The integration checks the key, masjid ID, and profile during setup, then fetche
 
 When showing timetable data, display **“Prayer times provided by Masjidbox”** and the masjid's **Report an error** link beside the times, on the same screen. The integration exposes that URL as the `Report an error` sensor and as the `report_url` attribute on prayer sensors. Keep the link exactly as returned by Masjidbox.
 
-Each user must follow Masjidbox's developer approval, quota, and project terms. A personal project is for the owner's household; publishing or sharing the timetable requires the appropriate public project approval. Never commit an API key to GitHub or put it in browser-side card code.
+Each user must follow Masjidbox's developer approval, quota, and project terms. A personal project is for the owner's household; do not republish prayer times. Never commit an API key to GitHub or put it in browser-side card code.
 
 ## Dashboard example
 
