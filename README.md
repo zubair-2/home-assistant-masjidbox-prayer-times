@@ -34,9 +34,24 @@ Add an Entities card with the prayer entities, then put a Markdown card directly
 
 ```yaml
 type: markdown
-content: >-
-  Prayer times provided by [Masjidbox](https://masjidbox.com) ·
-  [Report an error]({{ states('sensor.masjidbox_prayer_times_report_an_error') }})
+title: Masjidbox Noorul Islam
+content: |
+  {% set report = state_attr('sensor.masjidbox_noorul_islam_prayer_times_data', 'links') %}
+  {% set report_url = report.report if report and report.report is defined else 'https://masjidbox.com/prayer-times/masjide-noorul-islam' %}
+
+  **Next iqamah:** {{ states('sensor.masjidbox_noorul_islam_time_until_next_prayer') }}
+
+  | Prayer | Athan | Iqamah |
+  |:--|:--:|:--:|
+  | Fajr | {{ states('sensor.masjidbox_noorul_islam_fajr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_fajr_iqamah') }} |
+  | Dhuhr | {{ states('sensor.masjidbox_noorul_islam_dhuhr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_dhuhr_iqamah') }} |
+  | Asr | {{ states('sensor.masjidbox_noorul_islam_asr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_asr_iqamah') }} |
+  | Maghrib | {{ states('sensor.masjidbox_noorul_islam_maghrib_athan') }} | {{ states('sensor.masjidbox_noorul_islam_maghrib_iqamah') }} |
+  | Isha | {{ states('sensor.masjidbox_noorul_islam_isha_athan') }} | {{ states('sensor.masjidbox_noorul_islam_isha_iqamah') }} |
+
+  **Sunrise:** {{ state_attr('sensor.masjidbox_noorul_islam_prayer_times_data', 'sunrise') }}
+
+  [Report an error to Masjidbox]({{ report_url }}) · Prayer times provided by Masjidbox
 ```
 
 Entity IDs use the masjid's name as Home Assistant's entity naming basis; confirm the generated IDs in **Developer Tools → States**.
