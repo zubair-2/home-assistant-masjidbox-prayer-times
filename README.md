@@ -18,7 +18,7 @@ Masjidbox documents the [API and project approval](https://support.masjidbox.com
 
 ## Install manually
 
-Copy `custom_components/masjidbox_prayer_times` into `<config>/custom_components/`, then restart Home Assistant. Add **Masjidbox Prayer Times** from **Settings → Devices & services → Add integration**. Enter your own approved Masjidbox developer API key and the masjid ID (`msj_…`).
+Copy `custom_components/masjidbox_prayer_times` into `<config>/custom_components/`, then restart Home Assistant. Add **Prayer Times for Home Assistant** from **Settings → Devices & services → Add integration**. Enter your own approved Masjidbox developer API key and the masjid ID (`msj_…`).
 
 The integration checks the key, masjid ID, and profile during setup, then fetches today's timetable. It refreshes the timetable every 24 hours. It exposes Athan and iqamah sensors for five prayers, sunrise, Hijri date, the Report an error URL, and a next-iqamah countdown sensor. The countdown updates every minute without another API request. Sensors are grouped under a device named after the masjid.
 
@@ -30,31 +30,57 @@ Each user must follow Masjidbox's developer approval, quota, and project terms. 
 
 ## Dashboard example
 
-Add an Entities card with the prayer entities, then put a Markdown card directly below it:
+This example uses [Button Card](https://github.com/custom-cards/button-card) from HACS. Add a **Manual** card and replace the entity IDs/prefix marked `REPLACE_ME` with the generated entities shown in **Developer Tools → States**. The report link is read from the timetable response and shown in the footer beside the displayed times.
 
 ```yaml
-type: markdown
-title: Masjidbox Noorul Islam
-content: |
-  {% set report = state_attr('sensor.masjidbox_noorul_islam_prayer_times_data', 'links') %}
-  {% set report_url = report.report if report and report.report is defined else 'https://masjidbox.com/prayer-times/masjide-noorul-islam' %}
-
-  **Next iqamah:** {{ states('sensor.masjidbox_noorul_islam_time_until_next_prayer') }}
-
-  | Prayer | Athan | Iqamah |
-  |:--|:--:|:--:|
-  | Fajr | {{ states('sensor.masjidbox_noorul_islam_fajr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_fajr_iqamah') }} |
-  | Dhuhr | {{ states('sensor.masjidbox_noorul_islam_dhuhr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_dhuhr_iqamah') }} |
-  | Asr | {{ states('sensor.masjidbox_noorul_islam_asr_athan') }} | {{ states('sensor.masjidbox_noorul_islam_asr_iqamah') }} |
-  | Maghrib | {{ states('sensor.masjidbox_noorul_islam_maghrib_athan') }} | {{ states('sensor.masjidbox_noorul_islam_maghrib_iqamah') }} |
-  | Isha | {{ states('sensor.masjidbox_noorul_islam_isha_athan') }} | {{ states('sensor.masjidbox_noorul_islam_isha_iqamah') }} |
-
-  **Sunrise:** {{ state_attr('sensor.masjidbox_noorul_islam_prayer_times_data', 'sunrise') }}
-
-  [Report an error to Masjidbox]({{ report_url }}) · Prayer times provided by Masjidbox
+type: custom:button-card
+entity: sensor.REPLACE_ME_next_prayer
+show_icon: false
+show_state: false
+show_name: false
+styles:
+  card:
+    - padding: 22px
+    - border-radius: 24px
+    - color: "#f7f4ea"
+    - background: "linear-gradient(145deg, #102b2a 0%, #173c37 55%, #1d5145 100%)"
+    - box-shadow: "0 10px 30px rgba(0,0,0,0.24)"
+    - font-family: "Arial, sans-serif"
+  grid:
+    - grid-template-areas: '"header" "countdown" "table" "footer"'
+    - grid-template-columns: 1fr
+    - row-gap: 14px
+  custom_fields:
+    header:
+      - text-align: left
+    countdown:
+      - text-align: left
+    table:
+      - text-align: left
+    footer:
+      - text-align: left
+custom_fields:
+  header: |
+    [[[ return `<div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#b8d6c7">Prayer timetable</div><div style="font-size:22px;font-weight:700;margin-top:4px">${entity.attributes.friendly_name || "Masjid prayer times"}</div>`; ]]]
+  countdown: |
+    [[[ return `<div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px 18px"><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#b8d6c7">Next iqamah</div><div style="font-size:26px;font-weight:700;margin-top:5px">${entity.state}</div></div>`; ]]]
+  table: |
+    [[[ 
+      const prefix = "sensor.REPLACE_ME_"; // Set this to the shared prefix of the prayer sensor entity IDs.
+      const rows = [["Fajr","fajr"],["Dhuhr","dhuhr"],["Asr","asr"],["Maghrib","maghrib"],["Isha","isha"]];
+      const get = (key) => states[prefix + key]?.state ?? "—";
+      return `<div><div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:0 10px 8px;color:#b8d6c7;font-size:11px;letter-spacing:1px;text-transform:uppercase"><span>Salah</span><span style="text-align:center">Athan</span><span style="text-align:right">Iqamah</span></div>${rows.map(([label,key]) => `<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;padding:12px 10px;margin-top:5px;border-radius:13px;background:rgba(255,255,255,0.075)"><span style="font-weight:600">${label}</span><span style="text-align:center;font-variant-numeric:tabular-nums">${get(`${key}_athan`)}</span><span style="text-align:right;font-weight:700;color:#f4d58d;font-variant-numeric:tabular-nums">${get(`${key}_iqamah`)}</span></div>`).join("")}</div>`;
+    ]]]
+  footer: |
+    [[[ 
+      const data = states["sensor.REPLACE_ME_prayer_times_data"];
+      const sunrise = data?.attributes?.sunrise ?? "—";
+      const reportUrl = data?.attributes?.links?.report;
+      return `<div style="display:flex;flex-direction:column;gap:8px;padding:4px 2px 0;color:#c8ddd2;font-size:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span>Sunrise&nbsp; <b style="color:#fff">${sunrise}</b></span><span>Prayer times provided by Masjidbox</span></div>${reportUrl ? `<a href="${reportUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#f4d58d;text-decoration:underline">Report an error</a>` : ""}</div>`;
+    ]]]
 ```
 
-Entity IDs use the masjid's name as Home Assistant's entity naming basis; confirm the generated IDs in **Developer Tools → States**.
+Replace `sensor.REPLACE_ME_next_prayer`, the `prefix` in the table, and `sensor.REPLACE_ME_prayer_times_data` with your actual entity IDs. Keep the Report an error URL exactly as returned by Masjidbox. The link must remain visible on the same card as the timetable.
 
 ## API behavior
 
